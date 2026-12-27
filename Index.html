@@ -1,0 +1,72 @@
+<style>
+ body { background: #121212; color: white; font-family: Arial; padding: 20px; }
+ h1 { color: #1DB954; text-align: center; }
+ #search { width: 100%; padding: 10px; border-radius: 8px; border: none; background: #282828; color: white; margin-bottom: 10px; font-size: 16px; }
+ #upload { width: 100%; padding: 10px; border-radius: 8px; border: none; background: #1DB954; color: black; margin-bottom: 15px; font-size: 16px; font-weight: bold; cursor: pointer; }
+ #nowPlaying { text-align: center; background: #1DB954; color: black; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: bold; position: sticky; top: 0; z-index: 10; }
+ .track { background: #282828; margin: 10px 0; padding: 12px; border-radius: 8px; display: flex; align-items: center; gap: 15px; }
+ .track img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; background: #333; }
+ .track-info { flex: 1; }
+ .track-info h3 { margin: 0 0 5px 0; font-size: 16px; }
+ .track-info p { margin: 0; font-size: 12px; color: #aaa; }
+ .location { color: #1DB954; font-size: 11px; font-weight: bold; }
+ audio { width: 100%; }
+ .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>🎵 Music67 SelectFile</h1>
+<input type="text" id="search" placeholder="Search 16 songs...">
+<input type="file" id="upload" accept="audio/*" multiple>
+<p style="text-align:center; font-size:12px; color:#aaa; margin-top:-10px; margin-bottom:15px;">Tap to add music from phone</p>
+<div id="nowPlaying">Not Playing</div>
+<div id="phoneTracks"></div>
+<script>
+ const nowPlayingText = document.getElementById('nowPlaying');
+ const searchInput = document.getElementById('search');
+ const uploadInput = document.getElementById('upload');
+ const phoneTracksDiv = document.getElementById('phoneTracks');
+
+ // SEARCH FUNCTION
+ searchInput.addEventListener('input', () => {
+  const query = searchInput.value.toLowerCase();
+  document.querySelectorAll('.track').forEach(track => {
+   const text = track.innerText.toLowerCase();
+   track.classList.toggle('hidden', !text.includes(query));
+  });
+ });
+
+ // ADD PHONE MUSIC
+ uploadInput.addEventListener('change', (e) => {
+  const files = e.target.files;
+  phoneTracksDiv.innerHTML = '';
+  for(let file of files) {
+   const url = URL.createObjectURL(file);
+   const trackDiv = document.createElement('div');
+   trackDiv.className = 'track';
+   trackDiv.innerHTML = `<img src="https://raw.githubusercontent.com/felymaceda15-ops/Music67-Img/main/Default.png"><div class="track-info"><h3>${file.name.replace(/\.[^/.]+$/, "")}</h3><p>From Phone</p><p class="location">•Location = Music App</p><audio controls src="${url}"></audio></div>`;
+   phoneTracksDiv.appendChild(trackDiv);
+  }
+  setupAudios();
+ });
+
+ function setupAudios() {
+  const allAudios = document.querySelectorAll('audio');
+  allAudios.forEach((audio, index) => {
+   audio.addEventListener('play', () => {
+    allAudios.forEach((otherAudio) => { if (otherAudio !== audio) { otherAudio.pause(); otherAudio.currentTime = 0; } });
+    const songName = audio.closest('.track').querySelector('h3').innerText;
+    const artist = audio.closest('.track').querySelector('p').innerText;
+    nowPlayingText.innerText = "Now Playing: " + songName + " - " + artist;
+   });
+   audio.addEventListener('ended', () => {
+    const nextAudio = allAudios[index + 1];
+    if (nextAudio) { nextAudio.play(); } else { nowPlayingText.innerText = "Not Playing - Playlist Ended"; }
+   });
+   audio.addEventListener('pause', () => { if (!audio.ended) { nowPlayingText.innerText = "Paused"; } });
+  });
+ }
+ setupAudios();
+</script>
+</body>
+</html>
